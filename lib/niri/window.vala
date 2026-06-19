@@ -59,20 +59,20 @@ public class Window : Object {
     }
 
     public bool focus() {
-        return msg.focus_window((int)id);
+        return msg.focus_window(new GLib.Variant.int64((int64) id));
     }
 
     public bool set_urgency(bool new_urgency) {
         if (is_urgent == new_urgency) return true;
-        return msg.toggle_window_urgent((int) id);
+        return msg.toggle_window_urgent(new GLib.Variant.int64((int64) id));
     }
 
     public bool move_to_workspace(int workspace_id, bool? focus = false) {
-        return msg.move_window_to_workspace_by_id((int) id, workspace_id, focus);
+        return msg.move_window_to_workspace_by_id(new GLib.Variant.int64((int64) id), workspace_id, focus);
     }
 
     public bool move_to_monitor(string output) {
-        return msg.move_window_to_monitor((int) id, output);
+        return msg.move_window_to_monitor(new GLib.Variant.int64((int64) id), output);
     }
 }
 }

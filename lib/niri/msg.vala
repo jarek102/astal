@@ -36,6 +36,10 @@ public class msg : Object {
       };
     }
 
+    private static int64? get_int64(GLib.Variant? v) {
+      return v != null ? v.get_int64() : (int64?) null;
+    }
+
     private static ParameterFunc double_member(string name, owned double? value) {
       if (value == null) return {() => {}};
       return member(name, double_value(value));
@@ -53,12 +57,12 @@ public class msg : Object {
       return "\"%s\"\n".printf(str);
     }
 
-    private static ParameterFunc int_member(string name, owned int? value) {
+    private static ParameterFunc int_member(string name, owned int64? value) {
       if (value == null) { return {() => {}}; }
       return member(name, int_value(value));
     }
 
-    private static ParameterFunc int_value(int value) {
+    private static ParameterFunc int_value(int64 value) {
       return {
         (b) => {
           b.add_int_value(value);
@@ -188,8 +192,8 @@ public class msg : Object {
       return send_act("CenterVisibleColumns");
     }
 
-    public static bool center_window(int? id) {
-      return send_act("CenterWindow", serialize_fields({ int_member("id", id) }));
+    public static bool center_window(GLib.Variant? id) {
+      return send_act("CenterWindow", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
     public static bool clear_dynamic_cast_target() {
@@ -200,16 +204,16 @@ public class msg : Object {
       return send_act("CloseOverview");
     }
 
-    public static bool close_window(int? id) {
-      return send_act("CloseWindow", serialize_fields({ int_member("id", id)}));
+    public static bool close_window(GLib.Variant? id) {
+      return send_act("CloseWindow", serialize_fields({ int_member("id", get_int64(id))}));
     }
 
-    public static bool consume_or_expel_window_left(int? id) {
-      return send_act("ConsumeOrExpelWindowLeft", serialize_fields({ int_member("id", id) }));
+    public static bool consume_or_expel_window_left(GLib.Variant? id) {
+      return send_act("ConsumeOrExpelWindowLeft", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
-    public static bool consume_or_expel_window_right(int? id) {
-      return send_act("ConsumeOrExpelWindowRight", serialize_fields({ int_member("id", id) }));
+    public static bool consume_or_expel_window_right(GLib.Variant? id) {
+      return send_act("ConsumeOrExpelWindowRight", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
     public static bool consume_window_into_column() {
@@ -224,8 +228,8 @@ public class msg : Object {
       return send_act("DebugToggleOpaqueRegions");
     }
 
-    public static bool do_screen_transition(int? delay_ms) {
-      return send_act("DoScreenTransition", serialize_fields({ int_member("delay_ms", delay_ms) }));
+    public static bool do_screen_transition(GLib.Variant? delay_ms) {
+      return send_act("DoScreenTransition", serialize_fields({ int_member("delay_ms", get_int64(delay_ms)) }));
     }
 
     public static bool expand_column_to_available_width() {
@@ -308,8 +312,8 @@ public class msg : Object {
       return send_act("FocusTiling");
     }
 
-    public static bool focus_window(int id) {
-      return send_act("FocusWindow", serialize_fields({ int_member("id", id) }));
+    public static bool focus_window(GLib.Variant? id) {
+      return send_act("FocusWindow", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
     public static bool focus_window_bottom() {
@@ -402,8 +406,8 @@ public class msg : Object {
       return send_act("FocusWorkspaceUp");
     }
 
-    public static bool fullscreen_window(int? id) {
-      return send_act("FullscreenWindow", serialize_fields({ int_member("id", id) }));
+    public static bool fullscreen_window(GLib.Variant? id) {
+      return send_act("FullscreenWindow", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
     public string layers() {
@@ -489,20 +493,20 @@ public class msg : Object {
       return send_act("MoveColumnToWorkspaceUp", serialize_fields({ bool_member("focus", focus) }));
     }
 
-    public static bool move_floating_window_adjust_x_adjust_y(int? id, double adjust_x, double adjust_y) {
-      return send_act("MoveFloatingWindow", serialize_fields({ int_member("id", id), obj_member("x", { double_member("AdjustFixed", adjust_x) }), obj_member("y", { double_member("AdjustFixed", adjust_y) }) }));
+    public static bool move_floating_window_adjust_x_adjust_y(GLib.Variant? id, double adjust_x, double adjust_y) {
+      return send_act("MoveFloatingWindow", serialize_fields({ int_member("id", get_int64(id)), obj_member("x", { double_member("AdjustFixed", adjust_x) }), obj_member("y", { double_member("AdjustFixed", adjust_y) }) }));
     }
 
-    public static bool move_floating_window_adjust_x_set_y(int? id, double adjust_x, double set_y) {
-      return send_act("MoveFloatingWindow", serialize_fields({ int_member("id", id), obj_member("x", { double_member("AdjustFixed", adjust_x) }), obj_member("y", { double_member("SetFixed", set_y) }) }));
+    public static bool move_floating_window_adjust_x_set_y(GLib.Variant? id, double adjust_x, double set_y) {
+      return send_act("MoveFloatingWindow", serialize_fields({ int_member("id", get_int64(id)), obj_member("x", { double_member("AdjustFixed", adjust_x) }), obj_member("y", { double_member("SetFixed", set_y) }) }));
     }
 
-    public static bool move_floating_window_set_x_adjust_y(int? id, double set_x, double adjust_y) {
-      return send_act("MoveFloatingWindow", serialize_fields({ int_member("id", id), obj_member("x", { double_member("SetFixed", set_x) }), obj_member("y", { double_member("AdjustFixed", adjust_y) }) }));
+    public static bool move_floating_window_set_x_adjust_y(GLib.Variant? id, double set_x, double adjust_y) {
+      return send_act("MoveFloatingWindow", serialize_fields({ int_member("id", get_int64(id)), obj_member("x", { double_member("SetFixed", set_x) }), obj_member("y", { double_member("AdjustFixed", adjust_y) }) }));
     }
 
-    public static bool move_floating_window_set_x_set_y(int? id, double set_x, double set_y) {
-      return send_act("MoveFloatingWindow", serialize_fields({ int_member("id", id), obj_member("x", { double_member("SetFixed", set_x) }), obj_member("y", { double_member("SetFixed", set_y) }) }));
+    public static bool move_floating_window_set_x_set_y(GLib.Variant? id, double set_x, double set_y) {
+      return send_act("MoveFloatingWindow", serialize_fields({ int_member("id", get_int64(id)), obj_member("x", { double_member("SetFixed", set_x) }), obj_member("y", { double_member("SetFixed", set_y) }) }));
     }
 
     public static bool move_window_down() {
@@ -513,12 +517,12 @@ public class msg : Object {
       return send_act("MoveWindowDownOrToWorkspaceDown");
     }
 
-    public static bool move_window_to_floating(int? id) {
-      return send_act("MoveWindowToFloating", serialize_fields({ int_member("id", id) }));
+    public static bool move_window_to_floating(GLib.Variant? id) {
+      return send_act("MoveWindowToFloating", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
-    public static bool move_window_to_monitor(int? id, string output) {
-      return send_act("MoveWindowToMonitor", serialize_fields({ int_member("id", id), str_member("output", output) }));
+    public static bool move_window_to_monitor(GLib.Variant? id, string output) {
+      return send_act("MoveWindowToMonitor", serialize_fields({ int_member("id", get_int64(id)), str_member("output", output) }));
     }
 
     public static bool move_window_to_monitor_down() {
@@ -545,20 +549,20 @@ public class msg : Object {
       return send_act("MoveWindowToMonitorNext");
     }
 
-    public static bool move_window_to_tiling(int? id) {
-      return send_act("MoveWindowToTiling", serialize_fields({ int_member("id", id) }));
+    public static bool move_window_to_tiling(GLib.Variant? id) {
+      return send_act("MoveWindowToTiling", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
-    public static bool move_window_to_workspace_by_id(int? window_id, int workspace_id, bool focus) {
-      return send_act("MoveWindowToWorkspace", serialize_fields({ obj_member("reference", { int_member("Id", workspace_id) }), int_member("window_id", window_id), bool_member("focus", focus) }));
+    public static bool move_window_to_workspace_by_id(GLib.Variant? window_id, int workspace_id, bool focus) {
+      return send_act("MoveWindowToWorkspace", serialize_fields({ obj_member("reference", { int_member("Id", workspace_id) }), int_member("window_id", get_int64(window_id)), bool_member("focus", focus) }));
     }
 
-    public static bool move_window_to_workspace_by_index(int? window_id, int workspace_index, bool focus) {
-      return send_act("MoveWindowToWorkspace", serialize_fields({ obj_member("reference", { int_member("Index", workspace_index) }), int_member("window_id", window_id), bool_member("focus", focus) }));
+    public static bool move_window_to_workspace_by_index(GLib.Variant? window_id, int workspace_index, bool focus) {
+      return send_act("MoveWindowToWorkspace", serialize_fields({ obj_member("reference", { int_member("Index", workspace_index) }), int_member("window_id", get_int64(window_id)), bool_member("focus", focus) }));
     }
 
-    public static bool move_window_to_workspace_by_name(int? window_id, string workspace_name, bool focus) {
-      return send_act("MoveWindowToWorkspace", serialize_fields({ obj_member("reference", { str_member("Name", workspace_name) }), int_member("window_id", window_id), bool_member("focus", focus) }));
+    public static bool move_window_to_workspace_by_name(GLib.Variant? window_id, string workspace_name, bool focus) {
+      return send_act("MoveWindowToWorkspace", serialize_fields({ obj_member("reference", { str_member("Name", workspace_name) }), int_member("window_id", get_int64(window_id)), bool_member("focus", focus) }));
     }
 
     public static bool move_window_to_workspace_down() {
@@ -695,8 +699,8 @@ public class msg : Object {
       return send_act("ScreenshotScreen", serialize_fields({ bool_member("write_to_disk", write_to_disk), bool_member("show_pointer", show_pointer)}));
     }
     
-    public static bool screenshot_window(int? id, bool write_to_disk) {
-      return send_act("ScreenshotWindow", serialize_fields({ int_member("id", id), bool_member("write_to_disk", write_to_disk) }));
+    public static bool screenshot_window(GLib.Variant? id, bool write_to_disk) {
+      return send_act("ScreenshotWindow", serialize_fields({ int_member("id", get_int64(id)), bool_member("write_to_disk", write_to_disk) }));
     }
 
     public static bool set_column_display(ColumnDisplayTag display) {
@@ -715,64 +719,64 @@ public class msg : Object {
       return send_act("SetColumnDisplay", serialize_fields({ str_member("display", display_field) }));
     }
 
-    public static bool set_column_width_adjust_fixed(int? id, int fixed_value) {
-      return send_act("SetColumnWidth", serialize_fields({ int_member("id", id), obj_member("change", { int_member("AdjustFixed", fixed_value) }) }));
+    public static bool set_column_width_adjust_fixed(GLib.Variant? id, int fixed_value) {
+      return send_act("SetColumnWidth", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { int_member("AdjustFixed", fixed_value) }) }));
     }
 
-    public static bool set_column_width_adjust_proportion(int? id, double proportion) {
-      return send_act("SetColumnWidth", serialize_fields({ int_member("id", id), obj_member("change", { double_member("AdjustProportion", proportion) }) }));
+    public static bool set_column_width_adjust_proportion(GLib.Variant? id, double proportion) {
+      return send_act("SetColumnWidth", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { double_member("AdjustProportion", proportion) }) }));
     }
 
-    public static bool set_column_width_set_fixed(int? id, int fixed_value) {
-      return send_act("SetColumnWidth", serialize_fields({ int_member("id", id), obj_member("change", { int_member("SetFixed", fixed_value) }) }));
+    public static bool set_column_width_set_fixed(GLib.Variant? id, int fixed_value) {
+      return send_act("SetColumnWidth", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { int_member("SetFixed", fixed_value) }) }));
     }
 
-    public static bool set_column_width_set_proportion(int? id, double proportion) {
-      return send_act("SetColumnWidth", serialize_fields({ int_member("id", id), obj_member("change", { double_member("SetProportion", proportion) }) }));
+    public static bool set_column_width_set_proportion(GLib.Variant? id, double proportion) {
+      return send_act("SetColumnWidth", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { double_member("SetProportion", proportion) }) }));
     }
 
-    public static bool set_dynamic_cast_window(int? id) {
-      return send_act("SetDynamicCastWindow", serialize_fields({ int_member("id", id) }));
+    public static bool set_dynamic_cast_window(GLib.Variant? id) {
+      return send_act("SetDynamicCastWindow", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
     public static bool set_dynamic_cast_monitor(string? output) {
       return send_act("SetDynamicCastMonitor", serialize_fields({ str_member("output", output) }));
     }
 
-    public static bool set_window_height_adjust_fixed(int? id, int fixed_value) {
-      return send_act("SetWindowHeight", serialize_fields({ int_member("id", id), obj_member("change", { int_member("AdjustFixed", fixed_value) }) }));
+    public static bool set_window_height_adjust_fixed(GLib.Variant? id, int fixed_value) {
+      return send_act("SetWindowHeight", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { int_member("AdjustFixed", fixed_value) }) }));
     }
 
-    public static bool set_window_height_adjust_proportion(int? id, double proportion) {
-      return send_act("SetWindowHeight", serialize_fields({ int_member("id", id), obj_member("change", { double_member("AdjustProportion", proportion) }) }));
+    public static bool set_window_height_adjust_proportion(GLib.Variant? id, double proportion) {
+      return send_act("SetWindowHeight", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { double_member("AdjustProportion", proportion) }) }));
     }
 
-    public static bool set_window_height_set_fixed(int? id, int fixed_value) {
-      return send_act("SetWindowHeight", serialize_fields({ int_member("id", id), obj_member("change", { int_member("SetFixed", fixed_value) }) }));
+    public static bool set_window_height_set_fixed(GLib.Variant? id, int fixed_value) {
+      return send_act("SetWindowHeight", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { int_member("SetFixed", fixed_value) }) }));
     }
 
-    public static bool set_window_height_set_proportion(int? id, double proportion) {
-      return send_act("SetWindowHeight", serialize_fields({ int_member("id", id), obj_member("change", { double_member("SetProportion", proportion) }) }));
+    public static bool set_window_height_set_proportion(GLib.Variant? id, double proportion) {
+      return send_act("SetWindowHeight", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { double_member("SetProportion", proportion) }) }));
     }
 
-    public static bool set_window_urgent(int id) {
-      return send_act("SetWindowUrgent", serialize_fields({ int_member("id", id) }));
+    public static bool set_window_urgent(GLib.Variant? id) {
+      return send_act("SetWindowUrgent", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
-    public static bool set_window_width_adjust_fixed(int? id, int fixed_value) {
-      return send_act("SetWindowWidth", serialize_fields({ int_member("id", id), obj_member("change", { int_member("AdjustFixed", fixed_value) }) }));
+    public static bool set_window_width_adjust_fixed(GLib.Variant? id, int fixed_value) {
+      return send_act("SetWindowWidth", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { int_member("AdjustFixed", fixed_value) }) }));
     }
 
-    public static bool set_window_width_adjust_proportion(int? id, double proportion) {
-      return send_act("SetWindowWidth", serialize_fields({ int_member("id", id), obj_member("change", { double_member("AdjustProportion", proportion) }) }));
+    public static bool set_window_width_adjust_proportion(GLib.Variant? id, double proportion) {
+      return send_act("SetWindowWidth", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { double_member("AdjustProportion", proportion) }) }));
     }
 
-    public static bool set_window_width_set_fixed(int? id, int fixed_value) {
-      return send_act("SetWindowWidth", serialize_fields({ int_member("id", id), obj_member("change", { int_member("SetFixed", fixed_value) }) }));
+    public static bool set_window_width_set_fixed(GLib.Variant? id, int fixed_value) {
+      return send_act("SetWindowWidth", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { int_member("SetFixed", fixed_value) }) }));
     }
 
-    public static bool set_window_width_set_proportion(int? id, double proportion) {
-      return send_act("SetWindowWidth", serialize_fields({ int_member("id", id), obj_member("change", { double_member("SetProportion", proportion) }) }));
+    public static bool set_window_width_set_proportion(GLib.Variant? id, double proportion) {
+      return send_act("SetWindowWidth", serialize_fields({ int_member("id", get_int64(id)), obj_member("change", { double_member("SetProportion", proportion) }) }));
     }
 
     public static bool set_workspace_name_by_id(int workspace_id, string new_name) {
@@ -823,12 +827,12 @@ public class msg : Object {
       return send_act("SwitchPresetColumnWidth");
     }
 
-    public static bool switch_preset_window_height(int? id) {
-      return send_act("SwitchPresetWindowHeight", serialize_fields({ int_member("id", id) }));
+    public static bool switch_preset_window_height(GLib.Variant? id) {
+      return send_act("SwitchPresetWindowHeight", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
-    public static bool switch_preset_window_width(int? id) {
-      return send_act("SwitchPresetWindowWidth", serialize_fields({ int_member("id", id) }));
+    public static bool switch_preset_window_width(GLib.Variant? id) {
+      return send_act("SwitchPresetWindowWidth", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
     public static bool toggle_column_tabbed_display() {
@@ -847,24 +851,24 @@ public class msg : Object {
       return send_act("ToggleOverview");
     }
 
-    public static bool toggle_window_floating(int? id) {
-      return send_act("ToggleWindowFloating", serialize_fields({ int_member("id", id) }));
+    public static bool toggle_window_floating(GLib.Variant? id) {
+      return send_act("ToggleWindowFloating", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
-    public static bool toggle_window_rule_opacity(int? id) {
-      return send_act("ToggleWindowRuleOpacity", serialize_fields({ int_member("id", id) }));
+    public static bool toggle_window_rule_opacity(GLib.Variant? id) {
+      return send_act("ToggleWindowRuleOpacity", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
-    public static bool toggle_window_urgent(int id) {
-      return send_act("ToggleWindowUrgent", serialize_fields({ int_member("id", id) }));
+    public static bool toggle_window_urgent(GLib.Variant? id) {
+      return send_act("ToggleWindowUrgent", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
-    public static bool toggle_windowed_fullscreen(int? id) {
-      return send_act("ToggleWindowedFullscreen", serialize_fields({ int_member("id", id) }));
+    public static bool toggle_windowed_fullscreen(GLib.Variant? id) {
+      return send_act("ToggleWindowedFullscreen", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
-    public static bool unset_window_urgent(int id) {
-      return send_act("UnsetWindowUrgent", serialize_fields({ int_member("id", id) }));
+    public static bool unset_window_urgent(GLib.Variant? id) {
+      return send_act("UnsetWindowUrgent", serialize_fields({ int_member("id", get_int64(id)) }));
     }
 
     public static bool unset_workspace_name_by_id(int workspace_id) {
