@@ -3,35 +3,35 @@
  */
 public class AstalNotifd.Notification : Object {
     uint32 _id = 0;
-    string _app_name = "";
-    string _app_icon = "";
+    string? _app_name = "";
+    string? _app_icon = "";
     string _summary = "";
     string _body = "";
-    Variant _hints;
+    Variant _hints = new Variant.array(new VariantType("{sv}"), {});
     int32 _expire_timeout = -1;
     List<Action> _actions = new List<Action>();
-    List<weak Action> actions_copy;
+    List<weak Action> _actions_copy;
 
     /** State of the notification. */
     public State state { internal set; get; default = State.DRAFT; }
 
-    /** Unix time of when the notification was sent or received. */
+    /** Unix time when the notification was sent or received. */
     public int64 time { internal set; get; default = 0; }
 
-    /** Id of the notification. */
+    /** ID of the notification. */
     public uint32 id {
         get { return _id; }
         set { set_field("id", () => { _id = value; }); }
     }
 
     /** Name of the sending application. */
-    public string app_name {
+    public string? app_name {
         get { return _app_name; }
         set { set_field("app-name", () => { _app_name = value; }); }
     }
 
     /** Icon name of the sending application. */
-    public string app_icon {
+    public string? app_icon {
         get { return _app_icon; }
         set { set_field("app-icon", () => { _app_icon = value; }); }
     }
@@ -48,34 +48,54 @@ public class AstalNotifd.Notification : Object {
         set { set_field("body", () => { _body = value; }); }
     }
 
-    /** Time in milliseconds after the notification expires. */
+    /** Time in milliseconds after which the notification expires. */
     public int32 expire_timeout {
         get { return _expire_timeout; }
         set { set_field("expire-timeout", () => { _expire_timeout = value; }); }
     }
 
     /**
-     * List of [class@AstalNotifd.Action] of the notification.
-     * Can be invoked by calling [method@AstalNotifd.Notification.invoke] with the action's id.
+     * List of [class@AstalNotifd.Action]s associated with the notification.
      */
     public List<weak Action> actions {
         get {
-            if (actions_copy == null) actions_copy = _actions.copy();
-            return actions_copy;
+            if (_actions_copy == null) _actions_copy = _actions.copy();
+            return _actions_copy;
         }
     }
 
     /**
-     * Hints of the notification. Hints are a way to provide extra data to servers.
-     * To set hints on a `DRAFT` Notification use [method@AstalNotifd.Notification.set_hint]
-     * or the property setters for standard hints.
+     * Notification hints. Hints are a way to provide extra data to servers.
+     * To set hints on a `DRAFT` notification, use [method@AstalNotifd.Notification.set_hint]
+     * or the dedicated property setters for standard hints.
      */
     public Variant hints {
         get { return _hints; }
-        internal set { _hints = value; }
     }
 
-    /** Standard `image-path` hint. Path of an image  */
+    /**
+     * Extra hints that are merged with [property@AstalNotifd.Notification:hints].
+     */
+    public Variant extra_hints {
+        construct {
+            if (value == null) return;
+            return_if_fail(value.get_type().dup_string() != "");
+
+            var iter = value.iterator();
+            var dict = new VariantDict(_hints);
+
+            string key;
+            Variant variant;
+            while (iter.next("{sv}", out key, out variant)) {
+                print(@"$key $(variant.print(false))\n");
+                dict.insert_value(key, variant);
+            }
+
+            _hints = dict.end();
+        }
+    }
+
+    /** Standard `image-path` hint. Path to an image. */
     public string image {
         owned get { return get_str_hint("image-path"); }
         set { set_hint("image-path", new Variant.string(value)); }
@@ -83,7 +103,7 @@ public class AstalNotifd.Notification : Object {
 
     /**
      * Standard `action-icons` hint.
-     * Indicates whether [class@AstalNotifd.Action] identifier should be interpreted as a named icon.
+     * Indicates whether [class@AstalNotifd.Action] identifiers should be interpreted as named icons.
      */
     public bool action_icons {
         get { return get_bool_hint("action-icons"); }
@@ -110,7 +130,7 @@ public class AstalNotifd.Notification : Object {
 
     /**
      * Standard `resident` hint.
-     * Indicates whether notification is kept after action invocation.
+     * Indicates whether the notification is kept after action invocation.
      */
     public bool resident {
         get { return get_bool_hint("resident"); }
@@ -128,7 +148,7 @@ public class AstalNotifd.Notification : Object {
 
     /**
      * Standard `sound-name` hint.
-     * A themeable named sound from to play when the notification pops up
+     * A themeable named sound to play when the notification pops up.
      */
     public string sound_name {
         owned get { return get_str_hint("sound-name"); }
@@ -137,7 +157,7 @@ public class AstalNotifd.Notification : Object {
 
     /**
      * Standard `suppress-sound` hint.
-     * Indicates to suppress playing any sounds.
+     * Indicates to suppress playing any sound.
      */
     public bool suppress_sound {
         get { return get_bool_hint("suppress-sound"); }
@@ -146,7 +166,7 @@ public class AstalNotifd.Notification : Object {
 
     /**
      * Standard `transient` hint.
-     * Indicates that the notification should be excluded from persistency.
+     * Indicates that the notification should be excluded from persistence.
      */
     public bool transient {
         get { return get_bool_hint("transient"); }
@@ -190,16 +210,16 @@ public class AstalNotifd.Notification : Object {
     }
 
     /**
-     * Emitted when this this notification is resolved.
+     * Emitted when this notification is resolved.
      *
-     * @param reason The reason how the Notification was resolved.
+     * @param reason The reason the notification was resolved.
      */
     public signal void resolved(ClosedReason reason);
 
     /**
      * Emitted when an [class@AstalNotifd.Action] of this notification is invoked.
      *
-     * @param action_id id of the invoked action
+     * @param action_id ID of the invoked action.
      */
     public signal void invoked(string action_id);
 
@@ -263,10 +283,6 @@ public class AstalNotifd.Notification : Object {
             return this;
         }
 
-        if (_hints == null) {
-            _hints = new Variant.array(new VariantType("{sv}"), {});
-        }
-
         var dict = new VariantDict(_hints);
         dict.insert_value(name, value);
         _hints = dict.end();
@@ -294,41 +310,50 @@ public class AstalNotifd.Notification : Object {
         var dict = new VariantDict(variant);
         time = dict.lookup_value("time", VariantType.INT64).get_int64();
         _id = dict.lookup_value("id", VariantType.UINT32).get_uint32();
-        _app_name = dict.lookup_value("app-name", VariantType.STRING).get_string();
-        _app_icon = dict.lookup_value("app-icon", VariantType.STRING).get_string();
+
+        var app_name = dict.lookup_value("app-name", VariantType.STRING);
+        if (app_name != null) _app_name = app_name.get_string();
+
+        var app_icon = dict.lookup_value("app-icon", VariantType.STRING);
+        if (app_icon != null) _app_icon = app_icon.get_string();
+
         _summary = dict.lookup_value("summary", VariantType.STRING).get_string();
         _body = dict.lookup_value("body", VariantType.STRING).get_string();
         _hints = dict.lookup_value("hints", VariantType.DICTIONARY);
         _expire_timeout = dict.lookup_value("expire-timeout", VariantType.INT32).get_int32();
 
-        _actions = new List<Action>();
         var actions = dict.lookup_value("actions", VariantType.ARRAY);
         VariantIter iter = actions.iterator();
         string? id;
         string? label;
 
         while (iter.next("{ss}", out id, out label)) {
-            _actions.append(new Action(id, label));
+            add_action(new Action(id, label));
         }
     }
 
     internal Variant serialize() {
-        var actions = new VariantBuilder(new VariantType.array(new VariantType("{ss}")));
-        foreach (var action in _actions) {
-            actions.add("{ss}", action.id, action.label);
+        var actions_builder = new VariantBuilder(new VariantType.array(new VariantType("{ss}")));
+        foreach (var action in this.actions) {
+            actions_builder.add("{ss}", action.id, action.label);
         }
 
-        return new Variant.array(new VariantType("{sv}"), {
-            new Variant("{sv}", "time", new Variant.int64(time)),
-            new Variant("{sv}", "id", new Variant.uint32(_id)),
-            new Variant("{sv}", "app-name", new Variant.string(_app_name)),
-            new Variant("{sv}", "app-icon", new Variant.string(_app_icon)),
-            new Variant("{sv}", "summary", new Variant.string(_summary)),
-            new Variant("{sv}", "body", new Variant.string(_body)),
-            new Variant("{sv}", "hints", _hints),
-            new Variant("{sv}", "expire-timeout", new Variant.int32(_expire_timeout)),
-            new Variant("{sv}", "actions", actions.end()),
-        });
+        var dict = new VariantDict();
+        dict.insert_value("time", new Variant.int64(time));
+        dict.insert_value("id", new Variant.uint32(_id));
+        if ((_app_name != "") && (_app_name != null)) {
+            dict.insert_value("app-name", new Variant.string(_app_name));
+        }
+        if ((_app_icon != "") && (_app_icon != null)) {
+            dict.insert_value("app-icon", new Variant.string(_app_icon));
+        }
+        dict.insert_value("summary", new Variant.string(_summary));
+        dict.insert_value("body", new Variant.string(_body));
+        dict.insert_value("hints", _hints);
+        dict.insert_value("expire-timeout", new Variant.int32(_expire_timeout));
+        dict.insert_value("actions", actions_builder.end());
+
+        return dict.end();
     }
 
     private delegate void VoidFunc();
