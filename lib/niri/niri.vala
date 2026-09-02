@@ -317,11 +317,24 @@ public class Niri : Object {
     private async void update_outputs() {
         // Niri does not send any output events so the list is recreated on WorkspaceChanged
         // This should be fine as the physical properties of a monitor are unlikely to change
-        _outputs.remove_all();
+        //
+        // Built into a fresh table and swapped in only once it is complete.
+        // Clearing _outputs up front left it empty on every early return below,
+        // and — because this method is async while workspaces_changed is emitted
+        // synchronously just after it is started — left every consumer reading an
+        // empty output list whenever the read actually suspended rather than
+        // completing inline. Seen on a real shell: four outputs resolved at
+        // construction, zero one second later, and it stayed zero until the next
+        // workspace change happened to repopulate it.
         Json.Node node;
         try {
             node = Json.from_string(yield msg.send_async("\"Outputs\""));
-            if(node == null) return;
+            if(node == null) {
+                // Was a silent return, which is how the above went unnoticed:
+                // the outputs vanished and nothing was logged anywhere.
+                critical("Error retrieving outputs: unparseable reply");
+                return;
+            }
         } catch (Error err) {
             critical("msg %s", err.message);
             return;
@@ -333,10 +346,12 @@ public class Niri : Object {
         }
         var outputs = ok.get_object_member("Outputs");
         var output_members = outputs.get_members();
+        var fresh = new HashTable<string?, Output>(str_hash, str_equal);
         foreach (var name in output_members) {
             var output = new Output.from_json(outputs.get_member(name).get_object());
-            _outputs.insert(name, output);
+            fresh.insert(name, output);
         }
+        _outputs = fresh;
         notify_property("outputs");
     }
 
