@@ -5,13 +5,13 @@
 }: let
   libcava = pkgs.stdenv.mkDerivation rec {
     pname = "cava";
-    version = "0.10.6";
+    version = "1.0.0";
 
     src = pkgs.fetchFromGitHub {
       owner = "LukashonakV";
       repo = "cava";
-      rev = "0.10.6";
-      hash = "sha256-63be1wypMiqhPA6sjMebmFE6yKpTj/bUE53sMWun554=";
+      rev = "${version}";
+      hash = "sha256-0r5aAmTs+FcmS501tNYKxG9H+Pq6i32BDRBEjWW6M74=";
     };
 
     buildInputs = with pkgs; [
@@ -51,6 +51,6 @@ in
 
     libname = "cava";
     authors = "kotontrion";
-    gir-suffix = "Cava";
+    name = "AstalCava";
     description = "Audio visualization library using cava";
   }

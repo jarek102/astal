@@ -23,6 +23,7 @@
       auth = mkPkg ./lib/auth;
       battery = mkPkg ./lib/battery;
       bluetooth = mkPkg ./lib/bluetooth;
+      brightness = mkPkg ./lib/brightness;
       cava = mkPkg ./lib/cava;
       greet = mkPkg ./lib/greet;
       hyprland = mkPkg ./lib/hyprland;
@@ -31,9 +32,11 @@
       niri = mkPkg ./lib/niri;
       notifd = mkPkg ./lib/notifd;
       powerprofiles = mkPkg ./lib/powerprofiles;
+      quarrel = mkPkg ./lib/quarrel;
       river = mkPkg ./lib/river;
       tray = mkPkg ./lib/tray;
       wireplumber = mkPkg ./lib/wireplumber;
+      wl = mkPkg ./lib/wl;
     });
 
     devShells = forAllSystems (system:
