@@ -72,6 +72,19 @@ public enum LayoutSwitchTargetTag {
   Index,
 }
 
+public enum CastKind {
+    PipeWire,
+    WlrScreencopy,
+}
+
+public enum CastTarget {
+    // "None" is used instead of "Nothing" to match the
+    // conventions used by GObject-based libraries.
+    None,
+    Output,
+    Window,
+}
+
 public struct WindowLayout {
     /**
       * Optional
