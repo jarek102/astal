@@ -30,7 +30,7 @@ public struct LogicalOutput {
         y = (int32)object.get_int_member("y");
         width = (uint32)object.get_int_member("width");
         height = (uint32)object.get_int_member("height");
-        scale = (float)object.get_int_member("scale");
+        scale = (float)object.get_double_member("scale");
         transform = object.get_string_member("transform");
     }
 }
