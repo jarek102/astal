@@ -27,6 +27,7 @@
       cava = mkPkg ./lib/cava;
       greet = mkPkg ./lib/greet;
       hyprland = mkPkg ./lib/hyprland;
+      idle-notify = mkPkg ./lib/idle-notify;
       mpris = mkPkg ./lib/mpris;
       network = mkPkg ./lib/network;
       niri = mkPkg ./lib/niri;
@@ -36,7 +37,9 @@
       river = mkPkg ./lib/river;
       tray = mkPkg ./lib/tray;
       wireplumber = mkPkg ./lib/wireplumber;
-      wl = mkPkg ./lib/wl;
+      wl = mkPkg ./lib/wl/wl;
+      wl4 = mkPkg ./lib/wl/wl4;
+      workspace = mkPkg ./lib/workspace;
     });
 
     devShells = forAllSystems (system:

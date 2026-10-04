@@ -18,6 +18,16 @@ public struct Global {
      */
     uint32 version;
 }
+
+internal class SourceFuncWrapper {
+
+    internal SourceFunc fun;
+
+    internal SourceFuncWrapper(owned SourceFunc fun) {
+        this.fun = (owned)fun;
+    }
+}
+
 /**
  * Convenience wrapper for [func@AstalWl.Registry.get_default].
  *
@@ -35,6 +45,7 @@ public Registry get_default() {
  * signals when globals, outputs or seats are added or removed.
  */
 public class Registry : Object {
+
     private static Registry? instance;
 
     /**
@@ -52,6 +63,15 @@ public class Registry : Object {
     private Wl.Registry registry;
     private unowned Wl.Display display;
     private ZxdgOutputManagerV1 output_manager;
+
+    private const Wl.RegistryListener registry_listener = {
+        registry_handle_global_added,
+        registry_handle_global_removed,
+    };
+
+    private const Wl.CallbackListener async_roundtrip_listener = {
+        handle_async_roundtrip
+    };
 
     /**
      * Hash table of all known Wayland globals keyed by their numeric ID.
@@ -87,8 +107,12 @@ public class Registry : Object {
         return this.outputs.get_values();
     }
 
+    public ListModel output_list_model { get; private set; }
+
     /**
-     * Emitted after a new [class@AstalWl.Output] has been created and bound.
+     * Emitted after a new [class@AstalWl.Output] has been created and bound, note that when this signal is emitted,
+     * the output might not have received all events yet, so its properties might no have been set to the correct values yet.
+     * If you are only interested ni outputs that have been fully initialized, use the ListModel api.
      */
     public signal void output_added(Output output);
 
@@ -108,6 +132,8 @@ public class Registry : Object {
     public List<weak Seat> get_seats() {
         return this.seats.get_values();
     }
+    
+    public ListModel seat_list_model { get; private set; }
 
     /**
      * Emitted after a new [class@AstalWl.Seat] has been created and bound.
@@ -128,11 +154,34 @@ public class Registry : Object {
     }
 
     /**
-    * Returns the underlying `wl_display` used by this registry.
-    */
+     * Returns the underlying `wl_display` used by this registry.
+     */
     [GIR(visible = false)]
     public unowned Wl.Display? get_display() {
         return this.display;
+    }
+
+    /**
+     * Block until all pending requests have been handled by the compositor. Returns the number of dispatched events.
+     */
+    public int roundtrip() {
+        return this.display.roundtrip();
+    }
+
+    private static void handle_async_roundtrip(owned SourceFuncWrapper func, Wl.Callback cb, uint32 data) {
+        if(func != null && func.fun != null) {
+            func.fun();
+        }
+    }
+
+    /**
+     * makes an asynchronous roundtrip invoking the callback when done without blocking in the main thread.
+     */
+    public async void roundtrip_async() {
+        unowned Wl.Callback callback = this.display.sync();
+        SourceFunc callback_func = this.roundtrip_async.callback;
+        callback.add_listener(async_roundtrip_listener, new SourceFuncWrapper((owned) callback_func));
+        yield;
     }
 
     private void registry_handle_global_added (Wl.Registry wl_registry, uint32 name, string @interface, uint32 version) {
@@ -150,11 +199,17 @@ public class Registry : Object {
             }
         } else if (@interface == "wl_output") {
             var output = new Output(global, this.registry, this.display, this.output_manager);
+            ulong id = 0;
+            id = output.changed.connect((o) => {
+               (this.output_list_model as ListStore).append(o);
+                output.disconnect(id);
+            });
             this.outputs.insert(name, output);
             output_added(output);
         } else if (@interface == "wl_seat") {
             var seat = new Seat(global, this.registry, this.display);
             this.seats.insert(name, seat);
+            (this.seat_list_model as ListStore).append(seat);
             seat_added(seat);
         }
         global_added(global);
@@ -166,10 +221,17 @@ public class Registry : Object {
         if (global.interface == "wl_output") {
             var output = this.outputs.lookup(name);
             this.outputs.remove(name);
+            uint pos;
+            (this.output_list_model as ListStore).find(output, out pos);
+            (this.output_list_model as ListStore).remove(pos);
+            output.invalidate();
             output_removed(output);
         } else if (global.interface == "wl_seat") {
             var seat = this.seats.lookup(name);
             this.seats.remove(name);
+            uint pos;
+            (this.seat_list_model as ListStore).find(seat, out pos);
+            (this.seat_list_model as ListStore).remove(pos);
             seat_removed(seat);
         }
         global_removed(global);
@@ -235,11 +297,6 @@ public class Registry : Object {
         return null;
     }
 
-    private const Wl.RegistryListener registry_listener = {
-        registry_handle_global_added,
-        registry_handle_global_removed,
-    };
-   
     /**
     * Looks up a seat by its global id.
     */
@@ -279,14 +336,29 @@ public class Registry : Object {
     construct {
         this.globals = new HashTable<uint32, Global?>(direct_hash, direct_equal);
         this.outputs = new HashTable<uint32, Output>(direct_hash, direct_equal);
+        this.output_list_model = new ListStore(typeof(Output));
         this.seats = new HashTable<uint32, Seat>(direct_hash, direct_equal);
-
-        this.display = get_wl_display();
-
-        if (this.display == null) {
-            debug("Could not find Gdk Wayland Display, falling back to creating a new Wayland Display");
-            this.source = new Source();
-            this.display = this.source.display;
+        this.seat_list_model = new ListStore(typeof(Seat));
+        
+        switch(GLib.Environment.get_variable("ASTAL_WL_DISPLAY")?.up()) {
+            case "GDK":
+            case "GTK":
+                debug("forcing the use of gdk display");
+                this.display = get_wl_display();
+                break;
+            case null:
+                this.display = get_wl_display();
+                if(this.display == null) {
+                    debug("could not connect to gdk display, falling back to astal");
+                    this.source = new Source();
+                    this.display = this.source.display;
+                }
+                break;
+            case "ASTAL":
+            default:
+                debug("forcing the use of astal display");
+                this.source = new Source();
+                this.display = this.source.display;
         }
 
         if (this.display == null) {

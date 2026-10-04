@@ -1,5 +1,5 @@
 project(
-  'astal-wl',
+  'astal-idle-notify',
   'vala',
   'c',
   version: run_command('cat', join_paths(meson.project_source_root(), 'version')).stdout().strip(),
@@ -15,13 +15,11 @@ version = meson.project_version()
 name = meson.project_name()
 version_split = version.split('.')
 api_version = '0.1'
-gir_name = 'AstalWl-0.1.gir'
-typelib_name = 'AstalWl-0.1.typelib'
-
-fs = import('fs')
+gir_name = 'AstalIdleNotify-0.1.gir'
+typelib_name = 'AstalIdleNotify-0.1.typelib'
 
 config = configure_file(
-  input: 'config.vala.in',
+  input: 'src/config.vala.in',
   output: 'config.vala',
   configuration: {
     'API_VERSION': api_version,
@@ -33,82 +31,19 @@ config = configure_file(
 )
 
 
-wl_vapi_gen_prog = find_program('wl-vapi-gen', required: false)
-if not wl_vapi_gen_prog.found()
-  subproject('wl-vapi-gen')
-  wl_vapi_gen_prog = find_program('wl-vapi-gen', required: false)
-endif
-
-wayland_protos = dependency('wayland-protocols')
-wayland_scanner = find_program('wayland-scanner')
-
-wl_protocol_dir = wayland_protos.get_variable(pkgconfig: 'pkgdatadir')
-
-protocols = [
-  join_paths(wl_protocol_dir, 'unstable/xdg-output/xdg-output-unstable-v1.xml'),
-]
-
-protocol_deps = []
-protocol_vapis = []
-
-foreach protocol : protocols
-  client_header = custom_target(
-    fs.name(protocol) + '_header',
-    input: protocol,
-    output: '@BASENAME@.h',
-    command: [
-      wayland_scanner,
-      '-c', 'client-header',
-      '@INPUT@',
-      '@OUTPUT@',
-    ],
-  )
-
-  code = custom_target(
-    fs.name(protocol) + '_code',
-    input: protocol,
-    output: '@BASENAME@.c',
-    command: [
-      wayland_scanner,
-      '-c', 'private-code',
-      '@INPUT@',
-      '@OUTPUT@',
-    ],
-  )
-
-  vapi = custom_target(
-    fs.name(protocol) + '_vapi',
-    input: [protocol, client_header],
-    output: '@BASENAME0@.vapi',
-    command: [
-      wl_vapi_gen_prog,
-      '--vapi', '@OUTPUT@',
-      '--protocol', '@INPUT0@',
-      '--cheader', '@INPUT1@',
-    ],
-  )
-
-  protocol_deps += declare_dependency(
-    dependencies: [dependency('wayland-client')],
-    sources: [client_header, code, vapi],
-  )
-  protocol_vapis += vapi
-endforeach
+subdir('protocols')
 
 deps = [
   dependency('glib-2.0'),
   dependency('gobject-2.0'),
   dependency('gio-2.0'),
+  dependency('astal-wl-0.1'),
   dependency('wayland-client'),
 ]
 
 sources = [config] + files(
-  'wl_display.c',
-  'registry.vala',
-  'wl-source.vala',
-  'output.vala',
-  'seat.vala',
-  'utils.vala'
+  'src/notifier.vala',
+  'src/notification.vala',
 )
 
 lib = library(
@@ -131,10 +66,10 @@ gir = custom_target(
     '--name', name,
     '--gir', gir_name,
     '--pkgs', ':'.join(
-      'json-glib-1.0',
       'wayland-client',
+      'astal-wl-0.1',
     ),
-    '@INPUT@'
+    '@INPUT@',
   ],
   input: sources + protocol_vapis,
   depends: lib,
